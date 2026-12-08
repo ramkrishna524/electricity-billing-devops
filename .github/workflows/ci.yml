@@ -1,3 +1,4 @@
+
 name: Electricity Billing CI
 
 on:
@@ -73,29 +74,42 @@ jobs:
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
 
-      - name: Deploy to EC2
+      - name: Deploy to EC2 using SSM
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_INSTANCE_ID: i-011fd24b8ccb58c89
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          echo "$EC2_SSH_KEY" > ec2-key.pem
-          chmod 600 ec2-key.pem
+          COMMAND_ID=$(aws ssm send-command \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --parameters "commands=[
+              \"set -e\",
+              \"cd /home/ubuntu/electricity-billing-devops\",
+              \"export IMAGE_TAG=$IMAGE_TAG\",
+              \"aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 441356678868.dkr.ecr.ap-south-1.amazonaws.com\",
+              \"docker compose pull app\",
+              \"docker compose up -d app\",
+              \"docker ps\",
+              \"curl -fsS --retry 15 --retry-connrefused --retry-delay 5 --max-time 10 http://localhost:8081/\"
+            ]" \
+            --region ap-south-1 \
+            --query 'Command.CommandId' \
+            --output text)
 
-          ssh -o StrictHostKeyChecking=no \
-            -i ec2-key.pem \
-            ubuntu@$EC2_HOST << EOF
-              cd ~/electricity-billing-devops
+          echo "SSM Command ID: $COMMAND_ID"
 
-              export IMAGE_TAG=$IMAGE_TAG
+          WAIT_STATUS=0
 
-              aws ecr get-login-password --region ap-south-1 | \
-                docker login --username AWS --password-stdin \
-                441356678868.dkr.ecr.ap-south-1.amazonaws.com
+          aws ssm wait command-executed \
+            --command-id "$COMMAND_ID" \
+            --instance-id "$EC2_INSTANCE_ID" \
+            --region ap-south-1 || WAIT_STATUS=$?
 
-              docker compose pull app
-              docker compose up -d app
-          EOF
+          aws ssm get-command-invocation \
+            --command-id "$COMMAND_ID" \
+            --instance-id "$EC2_INSTANCE_ID" \
+            --region ap-south-1 \
+            --output json
 
-          rm -f ec2-key.pem
+          exit "$WAIT_STATUS"
