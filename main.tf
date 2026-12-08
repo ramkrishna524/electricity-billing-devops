@@ -1,3 +1,4 @@
+
 terraform {
 
   backend "s3" {
@@ -52,13 +53,6 @@ resource "aws_security_group" "electricity_billing" {
   name        = "launch-wizard-1"
   description = "launch-wizard-1 created 2026-09-15T04:50:46.605Z"
   vpc_id      = data.aws_vpc.default.id
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["157.50.144.228/32"]
-  }
 
   ingress {
     from_port   = 8081
