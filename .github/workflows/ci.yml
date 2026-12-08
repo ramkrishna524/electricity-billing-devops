@@ -91,7 +91,7 @@ jobs:
               \"docker compose pull app\",
               \"docker compose up -d app\",
               \"docker ps\",
-              \"curl -fsS --retry 15 --retry-connrefused --retry-delay 5 --max-time 10 http://localhost:8081/\"
+              \"curl -fsS --retry 12 --retry-all-errors --retry-delay 5 --retry-max-time 60 --max-time 5 http://localhost:8081/\"
             ]" \
             --region ap-south-1 \
             --query 'Command.CommandId' \
