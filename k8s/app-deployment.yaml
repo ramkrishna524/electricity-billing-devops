@@ -17,7 +17,7 @@ spec:
         - name: ecr-secret
       containers:
         - name: electricity-billing
-          image: 441356678868.dkr.ecr.ap-south-1.amazonaws.com/electricity-billing:a388995a563506dfd9feeff238d7bf0c605ab26a
+          image: 441356678868.dkr.ecr.ap-south-1.amazonaws.com/electricity-billing:5367de3b71707b4128933a1a4a43b61258044bfe
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081

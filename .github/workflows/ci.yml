@@ -3,12 +3,15 @@ name: Electricity Billing CI
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
+    paths-ignore:
+      - 'k8s/**'
+      - 'docs/**'
   pull_request:
-    branches:
-      - main
+    branches: [main]
+    paths-ignore:
+      - 'k8s/**'
+      - 'docs/**'  
 
 jobs:
   build-and-test:
