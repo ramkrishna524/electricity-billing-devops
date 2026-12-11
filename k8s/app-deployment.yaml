@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: electricity-billing-app
+  namespace: electricity-billing
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: electricity-billing
+  template:
+    metadata:
+      labels:
+        app: electricity-billing
+    spec:
+      imagePullSecrets:
+        - name: ecr-secret
+      containers:
+        - name: electricity-billing
+          image: 441356678868.dkr.ecr.ap-south-1.amazonaws.com/electricity-billing:a388995a563506dfd9feeff238d7bf0c605ab26a
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          envFrom:
+            - configMapRef:
+                name: electricity-billing-config
+            - secretRef:
+                name: mysql-secret
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8081
+            initialDelaySeconds: 60
+            periodSeconds: 10
