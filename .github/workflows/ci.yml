@@ -7,11 +7,13 @@ on:
     paths-ignore:
       - 'k8s/**'
       - 'docs/**'
+      - 'README.md'
   pull_request:
     branches: [main]
     paths-ignore:
       - 'k8s/**'
-      - 'docs/**'  
+      - 'docs/**'
+      - 'README.md'  
 
 jobs:
   build-and-test:
