@@ -212,6 +212,30 @@ See the [docs directory](docs/) for implementation references, troubleshooting n
 
 This is a learning and demonstration project, not a production-ready billing platform. Kubernetes runs locally rather than on EKS. Application-level Actuator/Micrometer instrumentation, alert notifications and persistent monitoring storage are not implemented. The EC2 application port is publicly accessible in the demonstration configuration; production deployment would require tighter access controls, TLS, dedicated database credentials and additional resilience measures. Terraform uses existing supporting resources and the deployment workflow references a specific EC2 instance. AWS resources can incur charges even when EC2 is stopped.
 
+## AWS Resource and Cost Review
+
+To minimize unnecessary cloud expenses, the EC2 instance was stopped after successful deployment and CI/CD verification.
+
+| AWS Resource | Status / Cost Consideration |
+|---|---|
+| EC2 Instance | Stopped; no compute charges while stopped |
+| EBS Volume | Retained; storage charges may apply |
+| Amazon ECR | Docker images retained; storage charges may apply |
+| Amazon S3 | Terraform remote state retained; minimal usage expected |
+| IAM | Roles and policies retained; no additional charges |
+| Security Groups | Retained; no direct charges |
+| Default VPC | Retained; no direct VPC charges |
+
+### Cost Optimization Measures
+
+- Stop EC2 when the application is not required.
+- Use local Kubernetes through Docker Desktop instead of a paid AWS EKS cluster.
+- Run Prometheus and Grafana locally.
+- Exclude documentation and Kubernetes configuration changes from application CI/CD triggers.
+- Retain existing infrastructure for future demonstrations and interviews.
+
+Actual AWS charges depend on resource usage, pricing and applicable account credits. No AWS resources were deleted during project closure.
+
 ## Author
 
 Ramakrishna Reddy — [GitHub](https://github.com/ramkrishna524)
