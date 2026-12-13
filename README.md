@@ -1,4 +1,4 @@
-# Utility Billing – End-to-End DevOps Project
+# Utility Billing End-to-End DevOps Project
 
 A Spring Boot and MySQL utility billing application, currently supporting electricity consumption tracking and bill generation, with an automated AWS deployment pipeline and a local Kubernetes monitoring environment.
 
